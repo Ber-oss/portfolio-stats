@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Ossama Berrouane | Portfolio</title>
+<style>
+  :root { color-scheme: light dark; --text: #5f5e59; --link: #0f7077; --bg: #ffffff; }
+  @media (prefers-color-scheme: dark) { :root { --text: #a5a39d; --link: #5fc4cb; --bg: #191919; } }
+  * { box-sizing: border-box; margin: 0; }
+  body { font: 14px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--text); background: var(--bg); padding: 10px 4px; }
+  main { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; }
+  a { color: var(--link); font-weight: 600; text-decoration: none; }
+  a:hover, a:focus-visible { text-decoration: underline; }
+</style>
+</head>
+<body>
+<main id="bandeau"></main>
+<script>
+  var NOTION = 'https://app.notion.com/p/';
+  var PAGES = {
+    'taskflow-fr': { titre: 'TaskFlow (FR)', langue: 'fr', autre: 'taskflow-en', id: '445bbb4459a28196bb88f8879fbb9628' },
+    'taskflow-en': { titre: 'TaskFlow (EN)', langue: 'en', autre: 'taskflow-fr', id: '445bbb4459a28199802dc868f3a75e66' },
+    'leaveapp-fr': { titre: 'LeaveApp (FR)', langue: 'fr', autre: 'leaveapp-en', id: '445bbb4459a281ce82c7d31859b182a4' },
+    'leaveapp-en': { titre: 'LeaveApp (EN)', langue: 'en', autre: 'leaveapp-fr', id: '445bbb4459a2810bb62ace59e21178f4' }
+  };
+
+  var cle = new URLSearchParams(location.search).get('p');
+  var page = Object.prototype.hasOwnProperty.call(PAGES, cle) ? PAGES[cle] : null;
+  var bandeau = document.getElementById('bandeau');
+
+  function lien(texte, id) {
+    var a = document.createElement('a');
+    a.href = NOTION + id;
+    a.target = '_blank';
+    a.rel = 'noopener';
+    a.textContent = texte;
+    return a;
+  }
+
+  if (page) {
+    var fr = page.langue === 'fr';
+    document.documentElement.lang = page.langue;
+    var nom = document.createElement('span');
+    nom.textContent = fr ? 'Projet personnel d\u2019Ossama Berrouane' : 'Personal project by Ossama Berrouane';
+    var versAutre = lien(fr ? 'English version' : 'Version fran\u00e7aise', PAGES[page.autre].id);
+    versAutre.lang = fr ? 'en' : 'fr';
+    bandeau.append(nom, versAutre);
+
+    // Statistiques anonymes et sans cookies (GoatCounter)
+    window.goatcounter = { no_onload: true, allow_frame: true, path: '/' + cle, title: page.titre };
+    var s = document.createElement('script');
+    s.async = true;
+    s.src = 'https://gc.zgo.at/count.js';
+    s.dataset.goatcounter = 'https://ossama-ber.goatcounter.com/count';
+    s.onload = function () {
+      // Le filtre d'origine lit localStorage, parfois interdit dans une page intégrée
+      goatcounter.filter = function () { return false; };
+      function compter() {
+        if (document.visibilityState !== 'visible') return;
+        document.removeEventListener('visibilitychange', compter);
+        goatcounter.count();
+      }
+      document.addEventListener('visibilitychange', compter);
+      compter();
+    };
+    document.body.append(s);
+  } else {
+    // Page ouverte sans paramètre : simple liste, rien n'est compté
+    Object.keys(PAGES).forEach(function (k) { bandeau.append(lien(PAGES[k].titre, PAGES[k].id)); });
+  }
+</script>
+</body>
+</html>
